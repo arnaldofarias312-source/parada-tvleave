@@ -130,7 +130,7 @@
     allowfullscreen>
   </iframe>
 
-  <audio id="bg-audio" preload="auto" loop src="https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/fondo.mp3?v=2"></audio>
+  <audio id="bg-audio" preload="auto" src="https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/fondo.mp3?v=2"></audio>
 
   <script type="module">
     import { VIDEO_URL_PANEL, AUDIO_URL_FONDO } from "../shared/config.js";
@@ -160,22 +160,58 @@
     startVideoPanel();
     video.addEventListener("canplay", startVideoPanel);
 
-    // ─── AUDIO DE FONDO ──────────────────────────────────────────────
+    // ─── AUDIO DE FONDO (Cada 5 minutos) ──────────────────────────────
+    const INTERVALO_AUDIO_MS = 5 * 60 * 1000; // 5 minutos de espera tras finalizar
+    let timerAudio = null;
+    let esperandoSiguienteIntervalo = false;
+
+    function limpiarTimerAudio() {
+      if (timerAudio) {
+        clearTimeout(timerAudio);
+        timerAudio = null;
+      }
+      esperandoSiguienteIntervalo = false;
+    }
+
     function asignarAudioFondo() {
       if (!audio.src || audio.src === "" || audio.src === window.location.href) {
         audio.src = AUDIO_URL_FONDO;
       }
     }
 
-    function iniciarAudioFondo() {
+    function reproducirAudioFondo() {
       if (modoActual !== "normal") return;
+      limpiarTimerAudio();
       asignarAudioFondo();
       audio.muted = false;
       audio.volume = 1;
-      if (audio.paused) audio.play().catch(() => {});
+      audio.currentTime = 0;
+      if (audio.paused) {
+        audio.play().catch(() => {});
+      }
     }
 
+    function iniciarAudioFondo() {
+      if (esperandoSiguienteIntervalo) return;
+      reproducirAudioFondo();
+    }
+
+    function programarSiguienteReproduccion() {
+      limpiarTimerAudio();
+      if (modoActual !== "normal") return;
+      esperandoSiguienteIntervalo = true;
+      timerAudio = setTimeout(() => {
+        esperandoSiguienteIntervalo = false;
+        reproducirAudioFondo();
+      }, INTERVALO_AUDIO_MS);
+    }
+
+    audio.addEventListener("ended", () => {
+      programarSiguienteReproduccion();
+    });
+
     function detenerAudioFondo() {
+      limpiarTimerAudio();
       try {
         audio.pause();
         audio.currentTime = 0;
@@ -191,7 +227,7 @@
     iniciarAudioFondo();
 
     audio.addEventListener("canplay", () => {
-      if (modoActual === "normal" && audio.paused) {
+      if (modoActual === "normal" && !esperandoSiguienteIntervalo && audio.paused) {
         audio.play().catch(() => {});
       }
     });
