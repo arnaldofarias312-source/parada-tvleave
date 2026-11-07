@@ -187,18 +187,19 @@
 
     function reproducirAudioFondo() {
       if (modoActual !== "normal") return;
+      // Si ya está reproduciéndose, no reiniciar desde cero
+      if (!audio.paused) return;
       limpiarTimerAudio();
       asignarAudioActual();
       audio.muted = false;
       audio.volume = 1;
       audio.currentTime = 0;
-      if (audio.paused) {
-        audio.play().catch(() => {});
-      }
+      audio.play().catch(() => {});
     }
 
     function iniciarAudioFondo() {
       if (esperandoSiguienteIntervalo) return;
+      if (!audio.paused) return; // Si ya está sonando, mantenerlo
       reproducirAudioFondo();
     }
 
@@ -318,7 +319,9 @@
 
     // ─── DESBLOQUEO DE AUDIO ─────────────────────────────────────────
     const unlockAudio = () => {
-      if (modoActual === "normal") iniciarAudioFondo();
+      if (modoActual === "normal" && audio.paused && !esperandoSiguienteIntervalo) {
+        iniciarAudioFondo();
+      }
       if (video.paused) video.play().catch(() => {});
     };
     window.addEventListener("click", unlockAudio, { once: true });
@@ -328,7 +331,9 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) return;
       if (modoActual === "normal") {
-        iniciarAudioFondo();
+        if (audio.paused && !esperandoSiguienteIntervalo) {
+          iniciarAudioFondo();
+        }
         startVideoPanel();
       } else if (modoActual === "radio") {
         if (radioPlayer.paused && radioPlayer.src) {
