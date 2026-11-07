@@ -12,9 +12,16 @@ export const VIDEO_URL_PUBLICIDAD =
 export const VIDEO_URL_PANEL =
   "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/exte_panel.mp4";
 
-// Audio de fondo para el panel de la parada (en bucle continuo)
+// Audio de fondo para el panel de la parada (rotan cada 7 minutos)
 export const AUDIO_URL_FONDO =
   "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/fondo.mp3?v=2";
+export const AUDIO_URL_FONDO_2 =
+  "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/fondo2.mp3";
+
+export const LISTA_AUDIOS_FONDO = [
+  AUDIO_URL_FONDO,
+  AUDIO_URL_FONDO_2,
+];
 
 // Compatibilidad general
 export const VIDEO_URL = VIDEO_URL_PUBLICIDAD;

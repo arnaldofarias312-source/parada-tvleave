@@ -133,7 +133,7 @@
   <audio id="bg-audio" preload="auto" src="https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/fondo.mp3?v=2"></audio>
 
   <script type="module">
-    import { VIDEO_URL_PANEL, AUDIO_URL_FONDO } from "../shared/config.js";
+    import { VIDEO_URL_PANEL, AUDIO_URL_FONDO, LISTA_AUDIOS_FONDO } from "../shared/config.js";
     import { initRoutesSlideshow } from "../shared/routes-slideshow.js";
     import { listenControlCommands, CONTROL_ACTIONS } from "../shared/controller-sync.js";
 
@@ -160,10 +160,15 @@
     startVideoPanel();
     video.addEventListener("canplay", startVideoPanel);
 
-    // ─── AUDIO DE FONDO (Cada 5 minutos) ──────────────────────────────
-    const INTERVALO_AUDIO_MS = 5 * 60 * 1000; // 5 minutos de espera tras finalizar
+    // ─── AUDIOS DE FONDO (Alternan cada 7 minutos) ───────────────────
+    const INTERVALO_AUDIO_MS = 7 * 60 * 1000; // 7 minutos de espera tras finalizar
     let timerAudio = null;
     let esperandoSiguienteIntervalo = false;
+    let indiceAudioActual = 0;
+
+    const listaAudios = (typeof LISTA_AUDIOS_FONDO !== "undefined" && Array.isArray(LISTA_AUDIOS_FONDO) && LISTA_AUDIOS_FONDO.length > 0)
+      ? LISTA_AUDIOS_FONDO
+      : [AUDIO_URL_FONDO];
 
     function limpiarTimerAudio() {
       if (timerAudio) {
@@ -173,16 +178,17 @@
       esperandoSiguienteIntervalo = false;
     }
 
-    function asignarAudioFondo() {
-      if (!audio.src || audio.src === "" || audio.src === window.location.href) {
-        audio.src = AUDIO_URL_FONDO;
+    function asignarAudioActual() {
+      const srcDeseado = listaAudios[indiceAudioActual % listaAudios.length];
+      if (audio.src !== srcDeseado) {
+        audio.src = srcDeseado;
       }
     }
 
     function reproducirAudioFondo() {
       if (modoActual !== "normal") return;
       limpiarTimerAudio();
-      asignarAudioFondo();
+      asignarAudioActual();
       audio.muted = false;
       audio.volume = 1;
       audio.currentTime = 0;
@@ -202,6 +208,8 @@
       esperandoSiguienteIntervalo = true;
       timerAudio = setTimeout(() => {
         esperandoSiguienteIntervalo = false;
+        // Rotamos al siguiente audio de la lista (fondo -> fondo2 -> fondo...)
+        indiceAudioActual = (indiceAudioActual + 1) % listaAudios.length;
         reproducirAudioFondo();
       }, INTERVALO_AUDIO_MS);
     }
