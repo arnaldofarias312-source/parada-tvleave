@@ -16,7 +16,7 @@ export const VIDEO_URL_PANEL =
 export const AUDIO_URL_FONDO =
   "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/fondo.mp3?v=2";
 export const AUDIO_URL_FONDO_2 =
-  "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/fondo2.mp3";
+  "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/fondo_2.mp3";
 
 export const LISTA_AUDIOS_FONDO = [
   AUDIO_URL_FONDO,
