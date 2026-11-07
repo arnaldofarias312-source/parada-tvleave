@@ -160,8 +160,8 @@
     startVideoPanel();
     video.addEventListener("canplay", startVideoPanel);
 
-    // ─── AUDIOS DE FONDO (Alternan cada 7 minutos) ───────────────────
-    const INTERVALO_AUDIO_MS = 7 * 60 * 1000; // 7 minutos de espera tras finalizar
+    // ─── AUDIOS DE FONDO (Alternan cada 5 minutos) ───────────────────
+    const INTERVALO_AUDIO_MS = 5 * 60 * 1000; // 5 minutos de espera tras finalizar
     let timerAudio = null;
     let esperandoSiguienteIntervalo = false;
     let indiceAudioActual = 0;
