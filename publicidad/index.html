@@ -155,6 +155,55 @@
       }
       // SET_RADIO / STOP_RADIO se ignoran: la radio es del TV1
     });
+
+    // ─── ESTABILIDAD SMART TV (Auto-recuperación y watchdog) ─────────
+    const inicioPagina = Date.now();
+
+    function recargarSeguro() {
+      // Regla de seguridad: no recargar si la página tiene menos de 45 segundos abierta
+      if (Date.now() - inicioPagina < 45000) return;
+      reloadWithCacheBust();
+    }
+
+    // 1. Detector de despertar (Standby / Deep Sleep de la Smart TV):
+    let ultimoTick = Date.now();
+    setInterval(() => {
+      const ahora = Date.now();
+      const delta = ahora - ultimoTick;
+      ultimoTick = ahora;
+      if (delta > 6000) {
+        console.log("Smart TV Publicidad despertó de Standby. Reiniciando...");
+        recargarSeguro();
+      }
+    }, 1000);
+
+    // 2. Vigilante de video congelado:
+    let ultimoTiempoVideo = -1;
+    let segundosTrabado = 0;
+    setInterval(() => {
+      if (modoActual !== "normal") return; // Si hay stream activo, no vigilar video de fondo
+      if (!video) return;
+      if (video.paused || video.currentTime === ultimoTiempoVideo) {
+        segundosTrabado++;
+        if (segundosTrabado >= 4) {
+          video.play().catch(() => {});
+        }
+        if (segundosTrabado >= 20) {
+          console.warn("Video de publicidad congelado. Recargando...");
+          recargarSeguro();
+        }
+      } else {
+        segundosTrabado = 0;
+        ultimoTiempoVideo = video.currentTime;
+      }
+    }, 1000);
+
+    // 3. Recarga preventiva cada 4 horas (libera memoria RAM del Smart TV)
+    setTimeout(() => {
+      if (modoActual === "normal") {
+        recargarSeguro();
+      }
+    }, 4 * 60 * 60 * 1000);
   </script>
 </body>
 </html>
