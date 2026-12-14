@@ -144,9 +144,15 @@
     radioPlayer.crossOrigin = "anonymous";
     radioPlayer.preload = "auto";
 
+    const musicPlayer = new Audio();
+    musicPlayer.crossOrigin = "anonymous";
+    musicPlayer.preload = "auto";
+    musicPlayer.loop = true;
+
     // Modos posibles en el TV1:
     //   "normal"  → audio fondo + video panel
     //   "radio"   → solo radio
+    //   "musica"  → solo música (avisos silenciados)
     //   "muteado" → TV2 tiene stream activo, aquí no suena nada
     let modoActual = "normal";
 
@@ -253,10 +259,22 @@
       }
     }
 
+    function detenerMusicaTotal() {
+      try {
+        musicPlayer.pause();
+        musicPlayer.currentTime = 0;
+        musicPlayer.removeAttribute("src");
+        musicPlayer.load();
+      } catch (e) {
+        console.warn("Error al detener música:", e);
+      }
+    }
+
     // ─── MODOS ───────────────────────────────────────────────────────
     function entrarModoNormal() {
       modoActual = "normal";
       detenerRadioTotal();
+      detenerMusicaTotal();
       video.muted = true;
       video.play().catch(() => {});
       iniciarAudioFondo();
@@ -265,6 +283,7 @@
     function entrarModoRadio(url) {
       modoActual = "radio";
       detenerAudioFondo();
+      detenerMusicaTotal();
       video.muted = true;
       detenerRadioTotal();
       radioPlayer.src = url;
@@ -273,11 +292,25 @@
       radioPlayer.play().catch((e) => console.warn("Error al reproducir radio:", e));
     }
 
+    function entrarModoMusica(url) {
+      modoActual = "musica";
+      detenerAudioFondo();
+      detenerRadioTotal();
+      detenerMusicaTotal();
+      video.muted = true;
+      musicPlayer.src = url;
+      musicPlayer.loop = true;
+      musicPlayer.muted = false;
+      musicPlayer.volume = 1;
+      musicPlayer.play().catch((e) => console.warn("Error al reproducir música:", e));
+    }
+
     // 🔇 MODO MUTEADO: el TV2 está reproduciendo un stream, así que aquí
-    //    no debe sonar nada (ni audio de fondo, ni radio).
+    //    no debe sonar nada (ni audio de fondo, ni radio, ni música).
     function entrarModoMuteado() {
       modoActual = "muteado";
       detenerRadioTotal();
+      detenerMusicaTotal();
       detenerAudioFondo();
       video.muted = true;
       // El video del panel sigue visible
@@ -292,6 +325,12 @@
         entrarModoRadio(payload.url);
       }
       else if (action === CONTROL_ACTIONS.STOP_RADIO) {
+        entrarModoNormal();
+      }
+      else if (action === CONTROL_ACTIONS.SET_MUSIC) {
+        entrarModoMusica(payload.url);
+      }
+      else if (action === CONTROL_ACTIONS.STOP_MUSIC) {
         entrarModoNormal();
       }
       // ⚡ Aunque el stream se muestra en el TV2, el TV1 igual reacciona
@@ -338,6 +377,10 @@
       } else if (modoActual === "radio") {
         if (radioPlayer.paused && radioPlayer.src) {
           radioPlayer.play().catch(() => {});
+        }
+      } else if (modoActual === "musica") {
+        if (musicPlayer.paused && musicPlayer.src) {
+          musicPlayer.play().catch(() => {});
         }
       }
       // En modo "muteado" no hacemos nada

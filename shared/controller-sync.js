@@ -12,11 +12,31 @@ channel.subscribe((status) => {
 export const CONTROL_ACTIONS = {
   SET_RADIO: 'SET_RADIO',
   STOP_RADIO: 'STOP_RADIO',
+  SET_MUSIC: 'SET_MUSIC',
+  STOP_MUSIC: 'STOP_MUSIC',
   SET_STREAM: 'SET_STREAM',
   STOP_STREAM: 'STOP_STREAM',
   RESET_ALL: 'RESET_ALL',
   RELOAD_SCREEN: 'RELOAD_SCREEN'
 };
+
+export async function listMusicFiles() {
+  const { data, error } = await supabase.storage.from('media-parada').list('', {
+    limit: 100,
+    sortBy: { column: 'name', order: 'asc' }
+  });
+  if (error || !data) {
+    console.warn("No se pudo listar audios de Supabase:", error);
+    return [];
+  }
+  const ignorar = new Set(['fondo.mp3', 'fondo_2.mp3', 'fondo2.mp3']);
+  return data
+    .filter((file) => file.name && file.name.toLowerCase().endsWith('.mp3') && !ignorar.has(file.name))
+    .map((file) => {
+      const { data: pub } = supabase.storage.from('media-parada').getPublicUrl(file.name);
+      return { name: file.name, url: pub.publicUrl };
+    });
+}
 
 export function sendControlCommand(action, payload = {}) {
   console.log("Enviando comando:", action, payload);

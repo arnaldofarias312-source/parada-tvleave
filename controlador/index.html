@@ -64,6 +64,27 @@
   <div class="container">
     <h1>🎛️ Control de Medios - Parada Inteligente</h1>
 
+    <!-- Música → Televisor 1 -->
+    <div class="card">
+      <h2>🎵 Música de Fondo (Solo Música)</h2>
+
+      <label for="musicSelect">Seleccionar Audio de la Base de Datos:</label>
+      <select id="musicSelect">
+        <option value="">-- Cargando audios... --</option>
+        <option value="https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/Gaitas.mp3">🎵 Gaitas.mp3</option>
+      </select>
+
+      <label for="musicUrl">URL de Música (se llena al elegir de la lista):</label>
+      <input type="text" id="musicUrl" placeholder="https://.../archivo.mp3">
+      <p class="hint">Al activar la música, los avisos de la parada se silencian. Al detenerla, los avisos vuelven a su ciclo normal.</p>
+
+      <div class="grid">
+        <button id="btnPlayMusic">▶ Reproducir Música</button>
+        <button id="btnStopMusic" class="btn-danger">⏹ Detener Música</button>
+      </div>
+      <button id="btnRefreshMusic" style="background: #334155; margin-top: 10px;">🔄 Actualizar Lista de Audios</button>
+    </div>
+
     <!-- Radio → Televisor 1 -->
     <div class="card">
       <h2>📻 Radio en Vivo (Audio)</h2>
@@ -112,11 +133,57 @@
   </div>
 
   <script type="module">
-    import { sendControlCommand, CONTROL_ACTIONS } from "../shared/controller-sync.js";
+    import { sendControlCommand, listMusicFiles, CONTROL_ACTIONS } from "../shared/controller-sync.js";
 
     const radioSelect = document.getElementById("radioSelect");
     const radioUrl = document.getElementById("radioUrl");
+    const musicSelect = document.getElementById("musicSelect");
+    const musicUrl = document.getElementById("musicUrl");
     const streamUrl = document.getElementById("streamUrl");
+
+    async function cargarListaMusica() {
+      const files = await listMusicFiles();
+      const currentVal = musicUrl.value.trim();
+      musicSelect.innerHTML = '<option value="">-- Seleccionar un audio --</option>';
+      if (files.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/Gaitas.mp3";
+        opt.textContent = "🎵 Gaitas.mp3";
+        musicSelect.appendChild(opt);
+      } else {
+        files.forEach((f) => {
+          const opt = document.createElement("option");
+          opt.value = f.url;
+          opt.textContent = `🎵 ${f.name}`;
+          musicSelect.appendChild(opt);
+        });
+      }
+      if (currentVal) musicSelect.value = currentVal;
+    }
+
+    cargarListaMusica();
+    document.getElementById("btnRefreshMusic").addEventListener("click", cargarListaMusica);
+
+    musicSelect.addEventListener("change", () => {
+      const url = musicSelect.value;
+      if (url) musicUrl.value = url;
+    });
+
+    // ─── MÚSICA (Televisor 1) ───────────────────────────────────────
+    document.getElementById("btnPlayMusic").addEventListener("click", () => {
+      const url = musicUrl.value.trim() || musicSelect.value;
+      if (!url) {
+        alert("Por favor selecciona un audio o ingresa una URL.");
+        return;
+      }
+      sendControlCommand(CONTROL_ACTIONS.STOP_STREAM);
+      sendControlCommand(CONTROL_ACTIONS.SET_MUSIC, { url });
+      sendControlCommand(CONTROL_ACTIONS.RELOAD_SCREEN, { target: "publicidad" });
+    });
+
+    document.getElementById("btnStopMusic").addEventListener("click", () => {
+      sendControlCommand(CONTROL_ACTIONS.STOP_MUSIC);
+    });
 
     radioSelect.addEventListener("change", () => {
       const url = radioSelect.value;
