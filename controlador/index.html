@@ -71,7 +71,7 @@
       <label for="musicSelect">Seleccionar Audio de la Base de Datos:</label>
       <select id="musicSelect">
         <option value="">-- Cargando audios... --</option>
-        <option value="https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/Gaitas.mp3">🎵 Gaitas.mp3</option>
+        <option value="https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/Gaitasmix.mp3">🎵 Gaitasmix.mp3</option>
       </select>
 
       <label for="musicUrl">URL de Música (se llena al elegir de la lista):</label>
@@ -147,8 +147,8 @@
       musicSelect.innerHTML = '<option value="">-- Seleccionar un audio --</option>';
       if (files.length === 0) {
         const opt = document.createElement("option");
-        opt.value = "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/Gaitas.mp3";
-        opt.textContent = "🎵 Gaitas.mp3";
+        opt.value = "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/Gaitasmix.mp3";
+        opt.textContent = "🎵 Gaitasmix.mp3";
         musicSelect.appendChild(opt);
       } else {
         files.forEach((f) => {
