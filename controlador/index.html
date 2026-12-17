@@ -111,6 +111,22 @@
       </div>
     </div>
 
+    <!-- Cámara → Televisor 1 -->
+    <div class="card">
+      <h2>📹 Cámara en Vivo — Televisor 1 (Panel)</h2>
+
+      <label for="cameraSelect">Seleccionar Cámara:</label>
+      <select id="cameraSelect">
+        <option value="https://epy-kiosco.tailc7b1fe.ts.net/camara1/index.m3u8">📹 Cámara 1</option>
+        <option value="https://epy-kiosco.tailc7b1fe.ts.net/camara2/index.m3u8">📹 Cámara 2</option>
+        <option value="https://epy-kiosco.tailc7b1fe.ts.net/camara3/index.m3u8">📹 Cámara 3</option>
+        <option value="https://epy-kiosco.tailc7b1fe.ts.net/camara4/index.m3u8">📹 Cámara 4</option>
+      </select>
+      <p class="hint">Cambia la cámara que se muestra en el recuadro superior derecho del TV 1 sin recargar la pantalla.</p>
+
+      <button id="btnSetCamera">📹 Cambiar Cámara</button>
+    </div>
+
     <!-- Streaming → Televisor 2 -->
     <div class="card">
       <h2>📺 Streaming de Video — Televisor 2 (Publicidad)</h2>
@@ -183,6 +199,14 @@
 
     document.getElementById("btnStopMusic").addEventListener("click", () => {
       sendControlCommand(CONTROL_ACTIONS.STOP_MUSIC);
+    });
+
+    // ─── CÁMARA (Televisor 1) ───────────────────────────────────────
+    const cameraSelect = document.getElementById("cameraSelect");
+    document.getElementById("btnSetCamera").addEventListener("click", () => {
+      const url = cameraSelect.value;
+      if (!url) return;
+      sendControlCommand(CONTROL_ACTIONS.SET_CAMERA, { url });
     });
 
     radioSelect.addEventListener("change", () => {

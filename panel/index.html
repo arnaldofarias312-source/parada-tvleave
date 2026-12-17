@@ -153,42 +153,51 @@
     let modoActual = "normal";
 
     // ─── CÁMARA EN VIVO (HLS MediaMTX) ───────────────────────────────
-    const CAMARA_URL = "https://epy-kiosco.tailc7b1fe.ts.net/camara1/index.m3u8";
+    let camaraUrlActual = "https://epy-kiosco.tailc7b1fe.ts.net/camara1/index.m3u8";
     const CAMARA_AUTH = "Basic " + btoa("visor:GJYXKlKrIxwjapnm");
     const camaraVideo = document.getElementById("camara-video");
+    let hlsCamara = null;
 
-    function iniciarCamara() {
-      if (!camaraVideo) return;
+    function iniciarCamara(url = camaraUrlActual) {
+      if (!camaraVideo || !url) return;
+      camaraUrlActual = url;
+      if (hlsCamara) {
+        hlsCamara.destroy();
+        hlsCamara = null;
+      }
       if (window.Hls && Hls.isSupported()) {
-        const hls = new Hls({
+        hlsCamara = new Hls({
           lowLatencyMode: true,
           backBufferLength: 30,
           xhrSetup: (xhr) => {
             xhr.setRequestHeader("Authorization", CAMARA_AUTH);
           }
         });
-        hls.loadSource(CAMARA_URL);
-        hls.attachMedia(camaraVideo);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        hlsCamara.loadSource(camaraUrlActual);
+        hlsCamara.attachMedia(camaraVideo);
+        hlsCamara.on(Hls.Events.MANIFEST_PARSED, () => {
           camaraVideo.play().catch(() => {});
         });
-        hls.on(Hls.Events.ERROR, (_event, data) => {
+        hlsCamara.on(Hls.Events.ERROR, (_event, data) => {
           if (data.fatal) {
             if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-              setTimeout(() => hls.startLoad(), 3000);
+              setTimeout(() => hlsCamara && hlsCamara.startLoad(), 3000);
             } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-              hls.recoverMediaError();
+              hlsCamara && hlsCamara.recoverMediaError();
             } else {
-              hls.destroy();
-              setTimeout(iniciarCamara, 5000);
+              if (hlsCamara) {
+                hlsCamara.destroy();
+                hlsCamara = null;
+              }
+              setTimeout(() => iniciarCamara(camaraUrlActual), 5000);
             }
           }
         });
       } else if (camaraVideo.canPlayType("application/vnd.apple.mpegurl")) {
-        camaraVideo.src = CAMARA_URL;
+        camaraVideo.src = camaraUrlActual;
         camaraVideo.addEventListener("loadedmetadata", () => {
           camaraVideo.play().catch(() => {});
-        });
+        }, { once: true });
       }
     }
     iniciarCamara();
@@ -369,6 +378,11 @@
       }
       else if (action === CONTROL_ACTIONS.STOP_MUSIC) {
         entrarModoNormal();
+      }
+      else if (action === CONTROL_ACTIONS.SET_CAMERA) {
+        if (payload && payload.url) {
+          iniciarCamara(payload.url);
+        }
       }
       // ⚡ Aunque el stream se muestra en el TV2, el TV1 igual reacciona
       //    para silenciar su audio de fondo mientras el stream esté activo.

@@ -2,7 +2,7 @@
 // Cachea todos los archivos estáticos y el video para que el sistema
 // funcione sin internet después de la primera carga.
 
-const CACHE_NAME = "parada-tv-v14";
+const CACHE_NAME = "parada-tv-v15";
 
 const STATIC_ASSETS = [
   "/panel/",
