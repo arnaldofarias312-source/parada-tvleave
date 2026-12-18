@@ -23,6 +23,10 @@ export const LISTA_AUDIOS_FONDO = [
   AUDIO_URL_FONDO_2,
 ];
 
+// Música de ambiente que suena en los espacios de 5 minutos entre avisos
+export const AUDIO_URL_AMBIENTE =
+  "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/Gaitasmix.mp3";
+
 // Compatibilidad general
 export const VIDEO_URL = VIDEO_URL_PUBLICIDAD;
 
