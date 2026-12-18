@@ -108,8 +108,9 @@
     <div class="cell cell-izq">
       <iframe src="https://mapahospital-ida.vercel.app/" title="BusTrack Realtime" allowfullscreen></iframe>
     </div>
-    <div class="cell cell-top-der">
+    <div class="cell cell-top-der" style="position: relative;">
       <video id="camara-video" autoplay muted playsinline></video>
+      <div id="camara-status" style="display:none; position:absolute; bottom:10px; right:10px; background:rgba(0,0,0,0.75); color:#f87171; padding:6px 12px; border-radius:6px; font-size:14px; font-weight:600; z-index:20; pointer-events:none;"></div>
     </div>
     <div class="cell cell-video">
       <video id="ad" preload="auto" muted autoplay loop playsinline></video>
@@ -156,11 +157,24 @@
     let camaraUrlActual = "https://epy-kiosco.tailc7b1fe.ts.net/camara1/index.m3u8";
     const CAMARA_AUTH = "Basic " + btoa("visor:GJYXKlKrIxwjapnm");
     const camaraVideo = document.getElementById("camara-video");
+    const camaraStatus = document.getElementById("camara-status");
     let hlsCamara = null;
+
+    function mostrarEstadoCamara(texto) {
+      if (!camaraStatus) return;
+      if (!texto) {
+        camaraStatus.style.display = "none";
+        camaraStatus.textContent = "";
+      } else {
+        camaraStatus.textContent = texto;
+        camaraStatus.style.display = "block";
+      }
+    }
 
     function iniciarCamara(url = camaraUrlActual) {
       if (!camaraVideo || !url) return;
       camaraUrlActual = url;
+      mostrarEstadoCamara("");
       if (hlsCamara) {
         hlsCamara.destroy();
         hlsCamara = null;
@@ -168,23 +182,37 @@
       if (window.Hls && Hls.isSupported()) {
         hlsCamara = new Hls({
           lowLatencyMode: true,
-          backBufferLength: 30,
+          backBufferLength: 10,
+          maxBufferLength: 2,
+          maxMaxBufferLength: 4,
+          liveSyncDurationCount: 1,
+          liveMaxLatencyDurationCount: 3,
           xhrSetup: (xhr) => {
+            xhr.withCredentials = true;
             xhr.setRequestHeader("Authorization", CAMARA_AUTH);
           }
         });
         hlsCamara.loadSource(camaraUrlActual);
         hlsCamara.attachMedia(camaraVideo);
         hlsCamara.on(Hls.Events.MANIFEST_PARSED, () => {
+          mostrarEstadoCamara("");
           camaraVideo.play().catch(() => {});
         });
         hlsCamara.on(Hls.Events.ERROR, (_event, data) => {
           if (data.fatal) {
-            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+            const code = data.response && data.response.code;
+            if (code === 401) {
+              mostrarEstadoCamara("Error 401 (Clave)");
+            } else if (code === 404) {
+              mostrarEstadoCamara("Error 404 (No existe)");
+            } else if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+              mostrarEstadoCamara("Sin señal (Red)");
               setTimeout(() => hlsCamara && hlsCamara.startLoad(), 3000);
             } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+              mostrarEstadoCamara("Error de video");
               hlsCamara && hlsCamara.recoverMediaError();
             } else {
+              mostrarEstadoCamara("Sin señal");
               if (hlsCamara) {
                 hlsCamara.destroy();
                 hlsCamara = null;
@@ -196,6 +224,7 @@
       } else if (camaraVideo.canPlayType("application/vnd.apple.mpegurl")) {
         camaraVideo.src = camaraUrlActual;
         camaraVideo.addEventListener("loadedmetadata", () => {
+          mostrarEstadoCamara("");
           camaraVideo.play().catch(() => {});
         }, { once: true });
       }
