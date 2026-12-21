@@ -192,7 +192,6 @@
           liveSyncDurationCount: 1,
           liveMaxLatencyDurationCount: 3,
           xhrSetup: (xhr) => {
-            xhr.withCredentials = true;
             xhr.setRequestHeader("Authorization", CAMARA_AUTH);
           }
         });
