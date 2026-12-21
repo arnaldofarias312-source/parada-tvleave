@@ -186,11 +186,12 @@
       if (window.Hls && Hls.isSupported()) {
         hlsCamara = new Hls({
           lowLatencyMode: true,
-          backBufferLength: 10,
-          maxBufferLength: 2,
-          maxMaxBufferLength: 4,
-          liveSyncDurationCount: 1,
-          liveMaxLatencyDurationCount: 3,
+          backBufferLength: 2,
+          maxBufferLength: 1,
+          maxMaxBufferLength: 2,
+          liveSyncDuration: 0.5,
+          liveMaxLatencyDuration: 2,
+          maxLiveSyncPlaybackRate: 1.5,
           xhrSetup: (xhr) => {
             xhr.setRequestHeader("Authorization", CAMARA_AUTH);
           }
