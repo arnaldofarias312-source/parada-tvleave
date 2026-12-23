@@ -33,7 +33,7 @@
 </head>
 <body>
 
-  <video id="ad" preload="auto" muted autoplay loop playsinline></video>
+  <video id="ad" preload="auto" muted autoplay playsinline></video>
 
   <iframe 
     id="streamFrame" 
@@ -43,22 +43,34 @@
   </iframe>
 
   <script type="module">
-    import { VIDEO_URL } from "../shared/config.js";
+    import { VIDEO_URL, LISTA_VIDEOS_PUBLICIDAD } from "../shared/config.js";
     import { listenControlCommands, CONTROL_ACTIONS } from "../shared/controller-sync.js";
 
     const video = document.getElementById("ad");
     const streamFrame = document.getElementById("streamFrame");
 
     let modoActual = "normal"; // "normal" | "stream"
+    const listaVideos = (Array.isArray(LISTA_VIDEOS_PUBLICIDAD) && LISTA_VIDEOS_PUBLICIDAD.length > 0)
+      ? LISTA_VIDEOS_PUBLICIDAD
+      : [VIDEO_URL];
+    let indiceVideoActual = 0;
 
-    // ─── VIDEO PUBLICITARIO ──────────────────────────────────────────
+    // ─── VIDEO PUBLICITARIO (Lista en secuencia) ─────────────────────
     function loadAdVideo() {
-      if (!video.src || video.src === "" || video.src === window.location.href) {
-        video.src = VIDEO_URL;
+      const srcDeseado = listaVideos[indiceVideoActual % listaVideos.length];
+      if (video.src !== srcDeseado) {
+        video.src = srcDeseado;
         video.load();
       }
     }
     loadAdVideo();
+
+    video.addEventListener("ended", () => {
+      if (modoActual !== "normal") return;
+      indiceVideoActual = (indiceVideoActual + 1) % listaVideos.length;
+      loadAdVideo();
+      video.play().catch(() => {});
+    });
 
     video.addEventListener("loadedmetadata", () => {
       const portrait = video.videoHeight > video.videoWidth;

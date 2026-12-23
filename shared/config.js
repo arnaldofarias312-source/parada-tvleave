@@ -8,6 +8,13 @@ export const SUPABASE_ANON_KEY = "sb_publishable_cuEqC1dZ27unkGPivAcV3A_a73_avUF
 export const VIDEO_URL_PUBLICIDAD =
   "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/exte.mp4";
 
+export const LISTA_VIDEOS_PUBLICIDAD = [
+  VIDEO_URL_PUBLICIDAD,
+  "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/OBRAS%20VERTICAL.mp4",
+  "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/PLAYAS%20VERTICAL.mp4",
+  "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/UDO%20VERTICAL.mp4",
+];
+
 // Video para el panel de la parada (optimizado, liviano y fluido para el Smart TV)
 export const VIDEO_URL_PANEL =
   "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/exte_panel.mp4";
