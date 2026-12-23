@@ -7,7 +7,6 @@
   <title>Televisor 1 - Panel</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
   <style>
     html,
     body {
@@ -21,11 +20,11 @@
 
     .grid {
       display: grid;
-      grid-template-columns: 2fr 1.5fr 1.5fr;
+      grid-template-columns: 1fr 1fr;
       grid-template-rows: 1fr 1fr;
       grid-template-areas:
-        "izq  top-der  top-der"
-        "izq  video    bot-der";
+        "izq  video"
+        "izq  bot-der";
       width: 100vw;
       height: 100vh;
     }
@@ -108,10 +107,6 @@
     <div class="cell cell-izq">
       <iframe src="https://mapahospital-ida.vercel.app/" title="BusTrack Realtime" allowfullscreen></iframe>
     </div>
-    <div class="cell cell-top-der" style="position: relative;">
-      <video id="camara-video" autoplay muted playsinline></video>
-      <div id="camara-status" style="display:none; position:absolute; bottom:10px; right:10px; background:rgba(0,0,0,0.75); color:#f87171; padding:6px 12px; border-radius:6px; font-size:14px; font-weight:600; z-index:20; pointer-events:none;"></div>
-    </div>
     <div class="cell cell-video">
       <video id="ad" preload="auto" muted autoplay loop playsinline></video>
     </div>
@@ -156,79 +151,6 @@
     //   "musica"  → solo música (avisos silenciados)
     //   "muteado" → TV2 tiene stream activo, aquí no suena nada
     let modoActual = "normal";
-
-    // ─── CÁMARA EN VIVO (HLS MediaMTX) ───────────────────────────────
-    let camaraUrlActual = "https://epy-kiosco.tailc7b1fe.ts.net/camara4/index.m3u8";
-    const CAMARA_AUTH = "Basic " + btoa("visor:GJYXKlKrIxwjapnm");
-    const camaraVideo = document.getElementById("camara-video");
-    const camaraStatus = document.getElementById("camara-status");
-    let hlsCamara = null;
-
-    function mostrarEstadoCamara(texto) {
-      if (!camaraStatus) return;
-      if (!texto) {
-        camaraStatus.style.display = "none";
-        camaraStatus.textContent = "";
-      } else {
-        camaraStatus.textContent = texto;
-        camaraStatus.style.display = "block";
-      }
-    }
-
-    function iniciarCamara(url = camaraUrlActual) {
-      if (!camaraVideo || !url) return;
-      camaraUrlActual = url;
-      mostrarEstadoCamara("");
-      if (hlsCamara) {
-        hlsCamara.destroy();
-        hlsCamara = null;
-      }
-      if (window.Hls && Hls.isSupported()) {
-        hlsCamara = new Hls({
-          lowLatencyMode: true,
-          backBufferLength: 30,
-          xhrSetup: (xhr) => {
-            xhr.setRequestHeader("Authorization", CAMARA_AUTH);
-          }
-        });
-        hlsCamara.loadSource(camaraUrlActual);
-        hlsCamara.attachMedia(camaraVideo);
-        hlsCamara.on(Hls.Events.MANIFEST_PARSED, () => {
-          mostrarEstadoCamara("");
-          camaraVideo.play().catch(() => {});
-        });
-        hlsCamara.on(Hls.Events.ERROR, (_event, data) => {
-          if (data.fatal) {
-            const code = data.response && data.response.code;
-            if (code === 401) {
-              mostrarEstadoCamara("Error 401 (Clave)");
-            } else if (code === 404) {
-              mostrarEstadoCamara("Error 404 (No existe)");
-            } else if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-              mostrarEstadoCamara("Sin señal (Red)");
-              setTimeout(() => hlsCamara && hlsCamara.startLoad(), 3000);
-            } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-              mostrarEstadoCamara("Error de video");
-              hlsCamara && hlsCamara.recoverMediaError();
-            } else {
-              mostrarEstadoCamara("Sin señal");
-              if (hlsCamara) {
-                hlsCamara.destroy();
-                hlsCamara = null;
-              }
-              setTimeout(() => iniciarCamara(camaraUrlActual), 5000);
-            }
-          }
-        });
-      } else if (camaraVideo.canPlayType("application/vnd.apple.mpegurl")) {
-        camaraVideo.src = camaraUrlActual;
-        camaraVideo.addEventListener("loadedmetadata", () => {
-          mostrarEstadoCamara("");
-          camaraVideo.play().catch(() => {});
-        }, { once: true });
-      }
-    }
-    iniciarCamara();
 
     // ─── VIDEO PANEL ─────────────────────────────────────────────────
     video.src = VIDEO_URL_PANEL;
@@ -427,11 +349,6 @@
       }
       else if (action === CONTROL_ACTIONS.STOP_MUSIC) {
         entrarModoNormal();
-      }
-      else if (action === CONTROL_ACTIONS.SET_CAMERA) {
-        if (payload && payload.url) {
-          iniciarCamara(payload.url);
-        }
       }
       // ⚡ Aunque el stream se muestra en el TV2, el TV1 igual reacciona
       //    para silenciar su audio de fondo mientras el stream esté activo.
