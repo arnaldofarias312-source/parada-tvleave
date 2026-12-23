@@ -10,9 +10,6 @@ export const VIDEO_URL_PUBLICIDAD =
 
 export const LISTA_VIDEOS_PUBLICIDAD = [
   VIDEO_URL_PUBLICIDAD,
-  "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/Obras.mp4",
-  "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/Playas.mp4",
-  "https://sfwlrpwamioiazmqfpmp.supabase.co/storage/v1/object/public/media-parada/Udo.mp4",
 ];
 
 // Video para el panel de la parada (optimizado, liviano y fluido para el Smart TV)
