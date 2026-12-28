@@ -43,7 +43,7 @@
   </iframe>
 
   <script type="module">
-    import { VIDEO_URL, LISTA_VIDEOS_PUBLICIDAD } from "../shared/config.js";
+    import { VIDEO_URL, LISTA_VIDEOS_PUBLICIDAD, mediaLocal } from "../shared/config.js";
     import { listenControlCommands, CONTROL_ACTIONS } from "../shared/controller-sync.js";
 
     const video = document.getElementById("ad");
@@ -56,8 +56,9 @@
     let indiceVideoActual = 0;
 
     // ─── VIDEO PUBLICITARIO (Lista en secuencia) ─────────────────────
-    function loadAdVideo() {
-      const srcDeseado = listaVideos[indiceVideoActual % listaVideos.length];
+    async function loadAdVideo() {
+      const urlOriginal = listaVideos[indiceVideoActual % listaVideos.length];
+      const srcDeseado = await mediaLocal(urlOriginal);
       if (video.src !== srcDeseado) {
         video.src = srcDeseado;
         video.load();
@@ -216,6 +217,11 @@
         recargarSeguro();
       }
     }, 4 * 60 * 60 * 1000);
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
   </script>
 </body>
 </html>

@@ -39,3 +39,28 @@ export const VIDEO_URL = VIDEO_URL_PUBLICIDAD;
 // funciona como "hora cero" común para que ambas pantallas
 // calculen la misma posición del video sin hablarse entre sí.
 export const T0 = 0;
+
+// Descarga el archivo completo una sola vez (status 200) y lo guarda en caché
+// local para evitar descargas repetidas (206 Partial Content) desde Supabase.
+const blobUrlMemory = new Map();
+
+export async function mediaLocal(url) {
+  if (!url) return url;
+  if (blobUrlMemory.has(url)) return blobUrlMemory.get(url);
+  try {
+    if (!("caches" in window)) return url;
+    const cache = await caches.open("parada-tv-media-v1");
+    let res = await cache.match(url);
+    if (!res) {
+      res = await fetch(url, { mode: "cors" });
+      if (!res.ok) return url;
+      await cache.put(url, res.clone());
+    }
+    const blobUrl = URL.createObjectURL(await res.blob());
+    blobUrlMemory.set(url, blobUrl);
+    return blobUrl;
+  } catch (e) {
+    console.warn("No se pudo cachear localmente, usando URL directa:", url, e);
+    return url;
+  }
+}
